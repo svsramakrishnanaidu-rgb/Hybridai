@@ -1,4 +1,5 @@
 node_modules/
+.devpid
 .next/
 out/
 build/
