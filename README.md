@@ -1,16 +1,58 @@
+![Beams of light passing through prisms on a brass optics bench](docs/artwork/cover.webp)
+
 # HYDRO AI
 
-**Multiple Minds. One Intelligence.**
+HYDRO coordinates several model providers behind one chat interface. A short question can go straight to a single model. A more involved request can collect independent drafts, compare their claims and stream a combined answer. Its speech planner also handles answers that switch between English and Telugu.
 
-A working hybrid-intelligence application: one consistent identity coordinating several
-independent model providers, verifying claims against retrieved evidence, and returning a
-single streamed answer — wrapped in a real-time holographic interface.
+[Run the example](#try-the-speech-planner) · [Request routing](src/core/hydra-flow.ts) · [Engineering guide](ENGINEERING_GUIDE.md) · [Build checks](.github/workflows/quality.yml)
 
-> HYDRO is a software orchestration layer, **not** a new foundation model and **not** a
-> conscious system. It starts with an empty personal memory, a fixed safety policy and
-> access to already-trained third-party models.
+## How a question reaches the screen
 
----
+~~~mermaid
+flowchart TD
+    Q["User question"] --> C["Classify the task"]
+    C --> R["Rank available models"]
+    R --> T{"Team size"}
+    T -->|One| S["Single streamed response"]
+    T -->|Several| D["Collect independent drafts"]
+    D --> V["Compare claims and evidence"]
+    V --> F["Fuse and stream the answer"]
+    S --> U["Chat interface"]
+    F --> U
+~~~
+
+**How the router decides.** An accuracy prior contributes 30% of a model’s base score, domain fit 25%, reliability 20%, online status 10%, speed 10% and estimated cost efficiency 5%. The router applies the model-specific bias and filters out offline providers. After three recorded calls it estimates reliability as `(successes + 1) / (attempts + 2)`. When building a team, a different provider and a different primary strength can raise a candidate’s rank. [Read the scoring and team-selection functions](src/core/router.ts)
+
+## Try the speech planner
+
+From the repository root, run this example with Node.js 24. It calls the project’s text normalizer without opening a microphone or contacting a speech provider.
+
+~~~sh
+node examples/spoken-currency.mjs
+npm run speech:test
+~~~
+
+For the English sentence “The plan costs ₹1,250 per month,” the example prints “The plan costs one thousand two hundred fifty rupees per month.” It also prints the Telugu version. The self-test exercises text preparation and routing. Assessing pronunciation requires listening to synthesized audio. [Example program](examples/spoken-currency.mjs) · [Speech pipeline](src/core/speech/pipeline.ts)
+
+## Run the application
+
+~~~sh
+npm ci
+cp .env.example .env.local
+npm run dev
+~~~
+
+Open `http://localhost:3000`. Configure an authorized provider in the local environment file to exercise live chat. The [configuration template](.env.example) lists the integration variables.
+
+| To explore | Start here |
+| --- | --- |
+| How competing drafts become a claim ledger | [Claim graph](src/core/claims.ts) |
+| How a request selects its execution path | [Orchestration program](src/core/hydra-flow.ts) |
+| How subtitles and spoken segments are planned | [Speech planner](src/core/speech/pipeline.ts) |
+| How the application handles failure | [Evaluation guide](ENGINEERING_GUIDE.md) |
+
+<details>
+<summary>Full project reference, implementation notes and limitations</summary>
 
 ## What actually runs
 
@@ -1016,3 +1058,5 @@ costs; review them before handling other people's data.
 ## Engineering guide
 
 [Explore working mechanisms, architecture diagrams and acceptance criteria](ENGINEERING_GUIDE.md). The guide distinguishes documented functionality from proposed improvements and tests that still require execution.
+
+</details>
